@@ -3,6 +3,7 @@ import { useState } from 'react';
 import FormField from '../common/FormField.jsx';
 import ImageField from '../common/ImageField.jsx';
 import StatusAlert from '../common/StatusAlert.jsx';
+import { settle } from '../../services/settle.js';
 
 export default function CategoryForm({ category, onSubmit, submitLabel = 'Guardar' }) {
   const [values, setValues] = useState({ nombre: category?.nombre ?? '', descripcion: category?.descripcion ?? '', imagen: category?.imagen ?? '' });
@@ -13,11 +14,12 @@ export default function CategoryForm({ category, onSubmit, submitLabel = 'Guarda
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const result = onSubmit(values);
+    settle(onSubmit(values), (result) => {
     if (!result.ok) {
       setErrors(result.errors);
       setMessage(result.errors.form ?? 'Revisa los campos marcados.');
     }
+    });
   };
 
   return (

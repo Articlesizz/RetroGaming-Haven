@@ -18,6 +18,7 @@ import { ADMIN_STATUS_OPTIONS, filterAdminProducts, hasOffer, isCritical } from 
 import { productCharts } from '../../utils/chartData.js';
 import { formatPrice } from '../../utils/money.js';
 import { criticalProducts } from '../../utils/reports.js';
+import { settle } from '../../services/settle.js';
 
 const TABS = [
   { to: '/admin/producto', label: 'Listado de productos' },
@@ -53,8 +54,8 @@ export function ProductsPage() {
     setStatus('');
   };
 
-  const handleDelete = (id) => {
-    const result = deleteProduct(id);
+  const handleDelete = async (id) => {
+    const result = await deleteProduct(id);
     setMessage(result.ok ? { status: 'success', message: 'Producto eliminado.' } : { status: 'error', message: result.error });
   };
 
@@ -115,11 +116,10 @@ export function ProductCreatePage() {
   const { db, createProduct } = useStore();
   const navigate = useNavigate();
 
-  const handleSubmit = (values) => {
-    const result = createProduct(values);
+  const handleSubmit = (values) => settle(createProduct(values), (result) => {
     if (result.ok) navigate(`/admin/producto/${result.record.id}`);
     return result;
-  };
+  });
 
   return (
     <div className="mt-4">
@@ -148,9 +148,9 @@ export function ProductShowPage() {
   }
 
   const category = db.categories.find((item) => item.id === product.categoryId);
-  const handleDelete = () => {
-    deleteProduct(product.id);
-    navigate('/admin/producto');
+  const handleDelete = async () => {
+    const result = await deleteProduct(product.id);
+    if (result.ok) navigate('/admin/producto');
   };
 
   return (
@@ -208,11 +208,10 @@ export function ProductEditPage() {
     );
   }
 
-  const handleSubmit = (values) => {
-    const result = updateProduct(product.id, values);
+  const handleSubmit = (values) => settle(updateProduct(product.id, values), (result) => {
     if (result.ok) navigate(`/admin/producto/${product.id}`);
     return result;
-  };
+  });
 
   return (
     <div className="mt-4">

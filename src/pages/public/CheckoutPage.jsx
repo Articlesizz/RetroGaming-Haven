@@ -16,6 +16,7 @@ import { newId } from '../../services/repository.js';
 import { buildCartDetails } from '../../utils/cart.js';
 import { formatPrice } from '../../utils/money.js';
 import { hasErrors, validateCheckout } from '../../utils/validators.js';
+import { settle } from '../../services/settle.js';
 
 export const CHECKOUT_DRAFT_KEY = 'mi-tienda:checkout-draft';
 
@@ -90,7 +91,6 @@ export default function CheckoutPage() {
       navigate('/comprar-error', { state: { attemptId, amount: totals.total, reason: payment.message } });
       return;
     }
-
     const order = buildOrder({
       id: attemptId,
       customer: { customerId: user?.id ?? null, name: form.name, lastName: form.lastName, email: form.email },
@@ -100,7 +100,7 @@ export default function CheckoutPage() {
       payment,
     });
 
-    const result = registerOrder(order);
+    settle(registerOrder(order), (result) => {
     if (!result.ok) {
       setStatus({ status: 'error', message: result.error });
       return;
@@ -108,6 +108,7 @@ export default function CheckoutPage() {
     clear();
     removeKey(CHECKOUT_DRAFT_KEY);
     navigate(`/comprar-ok/${order.id}`);
+    });
   };
 
   return (

@@ -9,6 +9,7 @@ import ImageField from '../common/ImageField.jsx';
 import StatusAlert from '../common/StatusAlert.jsx';
 import { REGION_NAMES, comunasDeRegion } from '../../utils/geo.js';
 import { hasErrors, validateRegister } from '../../utils/validators.js';
+import { settle } from '../../services/settle.js';
 
 const ROLE_OPTIONS = [
   { value: 'cliente', label: 'Cliente' },
@@ -40,6 +41,7 @@ export default function UserForm({
   submitLabel = 'Guardar',
 }) {
   const [values, setValues] = useState({
+    username: user?.username ?? '',
     run: user?.run ?? '',
     birthDate: user?.birthDate ?? '',
     name: user?.name ?? '',
@@ -86,18 +88,22 @@ export default function UserForm({
       setAttempt((n) => n + 1);
       return;
     }
-    const result = onSubmit(values);
+    settle(onSubmit(values), (result) => {
     if (!result.ok) {
       setErrors(result.errors);
       setMessage(result.errors.form ?? 'Revisa los campos marcados.');
       setAttempt((n) => n + 1);
     }
+    });
   };
 
   return (
     <form noValidate onSubmit={handleSubmit} aria-label="Formulario de usuario">
       <h4 className="card-title">{creating ? 'Registro de nuevo usuario' : 'Datos del usuario'}</h4>
       <div className="row g-3 mb-4">
+        {(creating || user?.username) && <FormField id="usuario-username" label="Usuario (mínimo 3 caracteres)" required className="col-12 col-md-6">
+          <input id="usuario-username" type="text" className="form-control" autoComplete="username" minLength="3" required value={values.username} onChange={update('username')} />
+        </FormField>}
         <FormField id="usuario-run" label="Run" error={errors.run} required className="col-12 col-md-6">
           <input id="usuario-run" type="text" placeholder="ej: 11.111.111-1" className={`form-control${invalid('run')}`} value={values.run} onChange={update('run')} />
         </FormField>

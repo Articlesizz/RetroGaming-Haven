@@ -11,8 +11,8 @@ export default function ProfilePage() {
   const { user } = useSession();
   const [message, setMessage] = useState(null);
 
-  const handleSubmit = (values) => {
-    const result = updateUser(user.id, { ...values, role: user.role });
+  const handleSubmit = async (values) => {
+    const result = await updateUser(user.id, { ...values, role: user.role });
     if (result.ok) setMessage({ status: 'success', message: 'Perfil actualizado.' });
     return result;
   };

@@ -6,12 +6,19 @@ import { createRecord, deleteRecord, findRecord, newId, updateRecord } from '../
 import { normalizeCategory, normalizeProduct, normalizeUser } from '../services/normalize.js';
 import { stockProblems } from '../services/orderService.js';
 import { hasErrors, validateCategory, validateProduct, validateUser } from '../utils/validators.js';
+import { API_BASE } from '../services/api.js';
+import { RemoteStoreProvider } from './RemoteStoreProvider.jsx';
 
-const StoreContext = createContext(null);
+export const StoreContext = createContext(null);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function StoreProvider({ children, initialDb, persist = true, storage }) {
+export function StoreProvider(props) {
+  if (API_BASE && !props.initialDb) return <RemoteStoreProvider>{props.children}</RemoteStoreProvider>;
+  return <LocalStoreProvider {...props} />;
+}
+
+function LocalStoreProvider({ children, initialDb, persist = true, storage }) {
   const [db, setDb] = useState(() => initialDb ?? loadDb(storage));
 
   useEffect(() => {

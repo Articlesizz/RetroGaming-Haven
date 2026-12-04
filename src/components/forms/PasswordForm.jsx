@@ -3,6 +3,7 @@ import { useState } from 'react';
 import FormField from '../common/FormField.jsx';
 import StatusAlert from '../common/StatusAlert.jsx';
 import { hasErrors, validatePasswordChange } from '../../utils/validators.js';
+import { settle } from '../../services/settle.js';
 
 export default function PasswordForm({ onSubmit }) {
   const [values, setValues] = useState({ password: '', confirmPassword: '' });
@@ -19,9 +20,10 @@ export default function PasswordForm({ onSubmit }) {
       setStatus(null);
       return;
     }
-    const result = onSubmit(values.password);
+    settle(onSubmit(values.password), (result) => {
     setStatus(result.ok ? { status: 'success', message: 'Contraseña actualizada.' } : { status: 'error', message: result.error });
     if (result.ok) setValues({ password: '', confirmPassword: '' });
+    });
   };
 
   return (

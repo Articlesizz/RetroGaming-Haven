@@ -5,6 +5,7 @@ import FormField from '../common/FormField.jsx';
 import ImageField from '../common/ImageField.jsx';
 import StatusAlert from '../common/StatusAlert.jsx';
 import { PLATFORMS } from '../../data/fichas.js';
+import { settle } from '../../services/settle.js';
 
 const PEGI_OPTIONS = [3, 7, 12, 16, 18];
 
@@ -44,11 +45,12 @@ export default function ProductForm({ product, categories, onSubmit, submitLabel
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const result = onSubmit(values);
+    settle(onSubmit(values), (result) => {
     if (!result.ok) {
       setErrors(result.errors);
       setMessage(result.errors.form ?? 'Revisa los campos marcados.');
     }
+    });
   };
 
   return (

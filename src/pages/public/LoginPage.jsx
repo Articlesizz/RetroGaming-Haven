@@ -6,25 +6,27 @@ import { useSession } from '../../context/SessionContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import LoginForm from '../../components/forms/LoginForm.jsx';
 import { placeholderImage } from '../../utils/placeholder.js';
+import { settle } from '../../services/settle.js';
+import { API_BASE } from '../../services/api.js';
 
 export default function LoginPage() {
-  const { user: sessionUser, login } = useSession();
+  const { user: sessionUser, login, loading } = useSession();
   const { notify } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
   // Solo redirige a quien llega con sesión; al iniciar aquí, handleLogin decide el destino.
   const [arrivedLoggedIn] = useState(Boolean(sessionUser));
+  if (loading) return <div role="status">Verificando sesión…</div>;
   if (arrivedLoggedIn) return <Navigate to={location.state?.from ?? '/mi-cuenta'} replace />;
 
-  const handleLogin = (username, password) => {
-    const user = login(username, password);
+  const handleLogin = (username, password) => settle(login(username, password), (user) => {
     if (user) {
       notify(`Bienvenido/a, ${user.name}.`, 'success');
       navigate(location.state?.from ?? (user.role === 'admin' ? '/admin' : '/'), { replace: true });
     }
     return user;
-  };
+  });
 
   // Acceso directo de demostración con las cuentas del template.
   const quickLogin = (username) => handleLogin(username, '12345');
@@ -44,7 +46,7 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
-      <div className="row justify-content-center pb-5">
+      {!API_BASE && <div className="row justify-content-center pb-5">
         <div className="col-md-6">
           <div className="card mt-3 text-center bg-info">
             <div className="card-body">
@@ -59,7 +61,7 @@ export default function LoginPage() {
             </div>
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

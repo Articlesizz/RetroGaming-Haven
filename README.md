@@ -1,8 +1,12 @@
-# Tienda de Videojuegos — React (Evaluación 2)
+# RetroGaming Haven — React + Spring Boot (Evaluación 3)
+
+**Entrega EP3:** frontend en esta carpeta; backend Spring Boot en [`backend/`](backend/). Consulta [`docs/INTEGRACION_API.md`](docs/INTEGRACION_API.md) y [`docs/MANUAL_USUARIO_EP3.docx`](docs/MANUAL_USUARIO_EP3.docx). La API se conecta por `window.__HAVEN_API_URL__` en `index.html` (por defecto `http://localhost:8080/api`). Debes iniciar primero el backend con `JWT_SECRET` y `ADMIN_PASSWORD` configurados, después ejecutar `npm ci` y `npm run dev`. Swagger: <http://localhost:8080/swagger-ui/index.html>. Las cuentas de demostración que se describen abajo corresponden solo a las pruebas del modo local heredado; en la API la contraseña admin es la configurada por el equipo.
+
+> Los cambios de la Evaluación 3 tienen prioridad sobre las secciones históricas de Evaluación 2 que siguen a continuación.
 
 Conversión del **template HTML** "Base HTML" (Anexo 3 de la Evaluación 2) a una aplicación **React + Bootstrap 5.3.3**, conservando su diseño, sus páginas y su comportamiento. Los datos son simulados en JavaScript (CRUD) y se guardan en `localStorage`; las pruebas usan **Jasmine y Karma**.
 
-> No hay backend. Ver [Integración con backend](#integración-con-backend).
+> En la Evaluación 3 los datos reales están en `backend/`. La implementación local anterior permanece para pruebas y material de la Evaluación 2.
 
 Documentación:
 
@@ -109,7 +113,7 @@ npm test
 | admin/perfil/index.html | `/admin/perfil` |
 | (nuevo, no está en el template) | `/favoritos` |
 
-## Cuentas de demostración
+## Cuentas de demostración del modo local (Evaluación 2)
 
 Credenciales del template (no son seguras):
 
@@ -118,9 +122,9 @@ Credenciales del template (no son seguras):
 | Administrador | admin | 12345 |
 | Cliente | usuario | 12345 |
 
-En la pantalla de inicio de sesión, "Acceso directo" entra con una de las dos cuentas. Los demás usuarios del listado no tienen clave.
+En el modo API, "Acceso directo" no aparece. El administrador inicial es `admin` y usa la contraseña configurada con `ADMIN_PASSWORD`; clientes nuevos se registran en la interfaz.
 
-## Datos, persistencia y reinicio
+## Datos, persistencia y reinicio del modo local anterior
 
 - Datos iniciales: `src/data/seed.js`, con `productos.js` y `usuarios.js` (generados desde los archivos del template) y órdenes de ejemplo de demostración para que los historiales y los reportes tengan contenido.
 - Los cambios se guardan en `localStorage` (claves `mi-tienda:*`). Si cambias datos de `src/data/`, sube `SEED_VERSION` en `seed.js` para que el navegador descarte los datos viejos.
@@ -146,7 +150,7 @@ Object.keys(localStorage).filter((k) => k.startsWith('mi-tienda:')).forEach((k) 
 
 ## Integración con backend
 
-No hay backend ni endpoints, y no se inventaron. El punto de integración es `src/context/StoreContext.jsx` (cada operación CRUD) y `src/data/storage.js` (`loadDb`, `saveDb`). La validación (`src/utils/validators.js`) debería repetirse en el backend, que también debe revalidar stock y precios al registrar una orden.
+La integración está implementada en `src/context/RemoteStoreProvider.jsx`, `src/context/RemoteSessionProvider.jsx` y `src/services/api.js`. El servidor Spring Boot vive en `backend/`; la documentación actualizada está en [`docs/INTEGRACION_API.md`](docs/INTEGRACION_API.md). El backend controla permisos y recalcula stock y precios de los pedidos.
 
 ## Diferencias respecto al template
 

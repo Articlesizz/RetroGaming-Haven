@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { hasErrors, validateLogin } from '../../utils/validators.js';
+import { settle } from '../../services/settle.js';
 
 export default function LoginForm({ onSubmit }) {
   const [values, setValues] = useState({ username: '', password: '' });
@@ -18,8 +19,7 @@ export default function LoginForm({ onSubmit }) {
       setFailed(false);
       return;
     }
-    const user = onSubmit(values.username, values.password);
-    setFailed(!user);
+    settle(onSubmit(values.username, values.password), (user) => setFailed(!user));
   };
 
   return (

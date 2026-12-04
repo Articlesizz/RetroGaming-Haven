@@ -11,15 +11,16 @@ import { purchaseHistory } from '../../utils/reports.js';
 
 export default function MyAccountPage() {
   const { db, updateUser } = useStore();
-  const { user } = useSession();
+  const { user, loading } = useSession();
   const [message, setMessage] = useState(null);
 
+  if (loading) return <div role="status">Verificando sesión…</div>;
   if (!user) return <Navigate to="/iniciar-sesion" replace state={{ from: '/mi-cuenta' }} />;
 
   const orders = purchaseHistory(db.orders, user.id);
 
-  const handleSubmit = (values) => {
-    const result = updateUser(user.id, { ...values, role: user.role });
+  const handleSubmit = async (values) => {
+    const result = await updateUser(user.id, { ...values, role: user.role });
     if (result.ok) setMessage({ status: 'success', message: 'Datos actualizados.' });
     return result;
   };

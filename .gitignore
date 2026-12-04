@@ -1,6 +1,10 @@
 node_modules/
 dist/
 coverage/
+.vscode/
+
+# Copia de seguridad local del backend (no forma parte de la entrega)
+backend_respaldo_pre_refactor/
 .env
 .env.*
 !.env.example

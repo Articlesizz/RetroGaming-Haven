@@ -9,6 +9,7 @@ import CategoriesTable from '../../components/admin/CategoriesTable.jsx';
 import CategoryForm from '../../components/forms/CategoryForm.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import StatusAlert from '../../components/common/StatusAlert.jsx';
+import { settle } from '../../services/settle.js';
 
 const TABS = [
   { to: '/admin/categoria', label: 'Listado de categorías' },
@@ -19,8 +20,8 @@ export function CategoriesAdminPage() {
   const { db, deleteCategory } = useStore();
   const [message, setMessage] = useState(null);
 
-  const handleDelete = (id) => {
-    const result = deleteCategory(id);
+  const handleDelete = async (id) => {
+    const result = await deleteCategory(id);
     setMessage(result.ok ? { status: 'success', message: 'Categoría eliminada.' } : { status: 'error', message: result.error });
   };
 
@@ -39,11 +40,10 @@ export function CategoryCreatePage() {
   const { createCategory } = useStore();
   const navigate = useNavigate();
 
-  const handleSubmit = (values) => {
-    const result = createCategory(values);
+  const handleSubmit = (values) => settle(createCategory(values), (result) => {
     if (result.ok) navigate('/admin/categoria');
     return result;
-  };
+  });
 
   return (
     <div className="mt-4">
@@ -72,11 +72,10 @@ export function CategoryEditPage() {
     );
   }
 
-  const handleSubmit = (values) => {
-    const result = updateCategory(category.id, values);
+  const handleSubmit = (values) => settle(updateCategory(category.id, values), (result) => {
     if (result.ok) navigate('/admin/categoria');
     return result;
-  };
+  });
 
   return (
     <div className="mt-4">

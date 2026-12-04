@@ -16,6 +16,7 @@ import { fetchCharacterUsers } from '../../services/characterService.js';
 import { formatPrice } from '../../utils/money.js';
 import { placeholderImage } from '../../utils/placeholder.js';
 import { filterUsers, purchaseHistory, userStats } from '../../utils/reports.js';
+import { settle } from '../../services/settle.js';
 
 const LIST_TABS = [
   { to: '/admin/usuario', label: 'Listado de usuarios' },
@@ -53,8 +54,8 @@ export function UsersPage() {
   const [role, setRole] = useState('');
   const users = filterUsers(db.users, { query, role });
 
-  const handleDelete = (id) => {
-    const result = deleteUser(id);
+  const handleDelete = async (id) => {
+    const result = await deleteUser(id);
     setMessage(result.ok ? { status: 'success', message: 'Usuario eliminado.' } : { status: 'error', message: result.error });
   };
 
@@ -115,11 +116,10 @@ export function UserCreatePage() {
   const { createUser } = useStore();
   const navigate = useNavigate();
 
-  const handleSubmit = (values) => {
-    const result = createUser(values);
+  const handleSubmit = (values) => settle(createUser(values), (result) => {
     if (result.ok) navigate(`/admin/usuario/${result.record.id}`);
     return result;
-  };
+  });
 
   return (
     <div className="mt-4">
@@ -221,11 +221,10 @@ export function UserEditPage() {
     );
   }
 
-  const handleSubmit = (values) => {
-    const result = updateUser(user.id, values);
+  const handleSubmit = (values) => settle(updateUser(user.id, values), (result) => {
     if (result.ok) navigate(`/admin/usuario/${user.id}`);
     return result;
-  };
+  });
 
   return (
     <div className="mt-4">

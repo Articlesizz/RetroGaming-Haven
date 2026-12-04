@@ -3,12 +3,19 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { readJson, removeKey, writeJson } from '../data/storage.js';
 import { useStore } from './StoreContext.jsx';
+import { API_BASE } from '../services/api.js';
+import { RemoteSessionProvider } from './RemoteSessionProvider.jsx';
 
 export const SESSION_KEY = 'mi-tienda:session';
 
-const SessionContext = createContext(null);
+export const SessionContext = createContext(null);
 
-export function SessionProvider({ children, storage }) {
+export function SessionProvider(props) {
+  if (API_BASE && !props.storage) return <RemoteSessionProvider>{props.children}</RemoteSessionProvider>;
+  return <LocalSessionProvider {...props} />;
+}
+
+function LocalSessionProvider({ children, storage }) {
   const { db, createUser } = useStore();
   const [userId, setUserId] = useState(() => readJson(SESSION_KEY, null, storage));
   const user = useMemo(() => db.users.find((item) => item.id === userId) ?? null, [db.users, userId]);
